@@ -1,0 +1,7 @@
+venv/*
+.venv/*
+__pycache__/
+out/
+arch
+*.zip
+PROJECT_MAP.md

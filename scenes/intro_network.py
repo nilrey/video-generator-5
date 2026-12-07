@@ -1,13 +1,29 @@
+# scenes/intro_network.py
+"""
+Сценарий ролика «Как сеть учится?».
+Экспортирует размеры холста, длительность и build(scene).
+"""
+
 from objects.nuronet_layers import NetworkSlide
 from objects.server_rack import ServerRackSlide
 from objects.laptop_slide import LaptopSlide
-from title_object import TitleObject
-from scene import Scene, compose, slide_in_from_left, slide_in_from_bottom, drift
 
+from title_object import TitleObject
+from scene import (
+    Scene,
+    compose,
+    slide_in_from_left,
+    slide_in_from_bottom,
+    drift,
+)
+
+# --- параметры ролика (читаются из scene.py / main.py) ---
 W, H = 1080, 1920
 DURATION = 10.0
 
+
 def build(scene: Scene) -> None:
+    """Наполняет переданную Scene объектами и вставками."""
 
     # --- 1) фон: лёгкий градиент + мягкая пульсация ---
     scene.add_background(
@@ -19,29 +35,24 @@ def build(scene: Scene) -> None:
     )
 
     # --- 2) три серверные стойки в ряд (вставки) ---
-    # Размеры прямоугольников на главном холсте (пиксели).
     rack_px_w, rack_px_h = 300, 900
     gap = 30
     total_w = 3 * rack_px_w + 2 * gap
-    x0 = (W - total_w) / 2                  # центрируем ряд по горизонтали
-    y0 = (H - rack_px_h) / 2                # центрируем по вертикали
+    x0 = (W - total_w) / 2
+    y0 = (H - rack_px_h) / 2
 
     # --- 2a) сеть: всплывает снизу (delay=0.3), затем лёгкий дрейф ---
-    # compose склеивает два движения: сначала въезд, затем покачивание
-    # относительно уже сдвинутой позиции.
     scene.add_inset(
         NetworkSlide,
-        px_rect=(W // 2 - 300, 950, 600, 700),   # положение и размер на холсте
-        local_size=(600, 700),                    # внутренняя геометрия
+        px_rect=(W // 2 - 300, 950, 600, 700),
+        local_size=(600, 700),
         zorder=Scene.Z_OVERLAY,
-        transparent_bg=True,                      # виден градиент холста
+        transparent_bg=True,
         blink_speed=1.0,
         seed=42,
         layer_sizes=(3, 5, 8, 2),
         err_nodes=((0, 1), (2, 3), (2, 6)),
         orientation="horizontal",
-        # Въезд снизу: за 1.2 c, дистанция 0.7 доли фигуры (~1300 px).
-        # Дрейф — маленькие амплитуды (0.008/0.006), чтобы не «плыло» на глаз.
         motion=compose(
             lambda t, r, info: slide_in_from_bottom(
                 t, r, info, delay=0.3, dur=1.2, distance=0.7
@@ -55,28 +66,20 @@ def build(scene: Scene) -> None:
 
     # --- 2b) стойки: въезжают по очереди слева, потом лёгкий дрейф ---
     for i in range(3):
-        # x-координата i-й стойки на главном холсте.
         x = x0 + i * (rack_px_w + gap)
-
-        # Разные наборы «ошибочных» юнитов — чтобы стойки отличались.
         err_units = (3, 7, 11, 18) if i == 0 else (2, 9, 15)
-
-        # Каскадная задержка: каждая следующая стойка выезжает на 0.25 c позже.
         delay = 0.5 + i * 0.25
 
-        # Фабрика: lambda принимает ax и пробрасывает kwargs в конструктор.
-        # motion-лямбды замыкают delay и i — передаём их как default-args,
-        # чтобы значения не «уплывали» при переопределении в цикле.
         scene.add_inset(
             lambda ax, **kw: ServerRackSlide(ax, **kw),
             px_rect=(x, y0, rack_px_w, rack_px_h),
-            local_size=(360, 1080),          # внутренняя геометрия — крупнее
+            local_size=(360, 1080),
             zorder=Scene.Z_INSET_BASE + i,
             transparent_bg=True,
             blink_speed=1.0,
             seed=42 + i,
             err_units=err_units,
-            rack_units=12,                   # 12 юнитов достаточно на 300 px
+            rack_units=12,
             motion=compose(
                 lambda t, r, info, d=delay: slide_in_from_left(
                     t, r, info, delay=d, dur=1.0, distance=0.9
@@ -90,16 +93,12 @@ def build(scene: Scene) -> None:
         )
 
     # --- 3) ноутбук с кодом: въезжает слева и встаёт справа ---
-    # px_rect задаёт КОНЕЧНУЮ позицию (её берёт base_rect).
-    # Стартовая позиция = конечная минус distance (см. slide_in_from_left).
     lap_w, lap_h = 420, 460
-    lap_left_end_px = int(0.55 * W)          # конечный left в пикселях (≈594)
-    # distance в долях фигуры: от left_end до left_start за левым краем.
-    # left_start = lap_left_end_px/W - distance → при distance=0.97 получаем ≈ -0.42
+    lap_left_end_px = int(0.55 * W)
     lap_distance = 0.97
     scene.add_inset(
         LaptopSlide,
-        px_rect=(lap_left_end_px, H - 520, lap_w, lap_h),  # конечная позиция
+        px_rect=(lap_left_end_px, H - 520, lap_w, lap_h),
         local_size=(lap_w, lap_h),
         zorder=Scene.Z_OVERLAY,
         transparent_bg=True,
@@ -113,7 +112,6 @@ def build(scene: Scene) -> None:
                 t, r, info, amp_x=0.005, amp_y=0.004, freq=0.35
             ),
         ),
-        # Видим только во время и после въезда (объект остаётся на экране).
         visible_range=(1.8, DURATION + 0.1),
     )
 

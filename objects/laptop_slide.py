@@ -316,3 +316,11 @@ class LaptopSlide:
         for a in self._artists:
             a.set_visible(self.visible)
 
+CLASS = LaptopSlide
+PREVIEW = dict(
+    kind="inset",
+    px_rect=(330, 730, 420, 460),
+    local_size=(420, 460),
+    duration=8.0,
+    kwargs=dict(transparent_bg=True),
+)

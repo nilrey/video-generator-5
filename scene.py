@@ -48,12 +48,6 @@ from matplotlib.animation import FFMpegWriter
 
 # Импорт объектов сцены. Каждый объект — независимый класс,
 # принимающий (ax, w, h, ...) и умеющий update(t).
-from objects.nuronet_layers import NetworkSlide
-from objects.server_rack import ServerRackSlide
-from objects.laptop_slide import LaptopSlide
-
-
-from title_object import TitleObject
 from background import Background
 
 
@@ -446,19 +440,21 @@ class Scene:
 # ============================================================================
 # main — сборка сцены и рендер.
 # ============================================================================
-def main():
+def main(scene_name="intro_network"):
+    """Собирает сцену по имени сценария и рендерит её."""
+    import importlib
 
-    # --- создаём сцену ---
-    from scenes import intro_network
-    scene = Scene(intro_network.W, intro_network.H, duration=intro_network.DURATION)
-    intro_network.build(scene)
-    timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+    mod = importlib.import_module(f"scenes.{scene_name}")
+
+    scene = Scene(mod.W, mod.H, duration=mod.DURATION)
+    mod.build(scene)
+
     os.makedirs("out", exist_ok=True)
-    scene.render(f"out/{timestamp}.mp4", fps=30)
-
-    # --- 5) рендер ---
-    # scene.render(f"out/{timestamp}.mp4", fps=30, duration=DURATION)
+    timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+    scene.render(f"out/{timestamp}.mp4", fps=30, duration=mod.DURATION)
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    main(sys.argv[1] if len(sys.argv) > 1 else "intro_network")
+    

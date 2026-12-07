@@ -303,3 +303,13 @@ class NetworkSlide:
         for row in self.neuron_circles:
             for c in row:
                 c.set_visible(self.visible)
+
+CLASS = NetworkSlide
+PREVIEW = dict(
+    kind="inset",
+    px_rect=(140, 560, 800, 800),
+    local_size=(800, 800),
+    duration=8.0,
+    kwargs=dict(layer_sizes=(3, 5, 8, 2), err_nodes=[(2, 3)], err_start=0.5,
+                transparent_bg=True),
+)

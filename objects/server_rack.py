@@ -294,3 +294,15 @@ class ServerRackSlide:
             p.set_visible(self.visible)
         for ln in self.vent_lines:
             ln.set_visible(self.visible)
+
+
+# --- декларация для preview.py (см. preview.py, конвенция CLASS + PREVIEW) ---
+CLASS = ServerRackSlide
+PREVIEW = dict(
+    kind="inset",
+    px_rect=(390, 510, 300, 900),
+    local_size=(360, 1080),
+    duration=8.0,
+    kwargs=dict(rack_units=12, err_units=[3, 7], err_start=0.5,
+                transparent_bg=True),
+)
